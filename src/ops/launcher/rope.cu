@@ -13,8 +13,14 @@ constexpr int kLargeBlock               = 256;
 constexpr int kFullChunkBlock           = 192;
 constexpr int kSmallBlock               = 128;
 constexpr int kDefaultChunkTargetTokens = 1024;
-// RTX 5090 has 170 SMs and admits six of these 256-thread CTAs per SM.
+// One token per CTA, so this is the largest token count a single resident wave of 256-thread CTAs
+// covers. The kernel uses 22 registers and no shared memory, so the 1,536 threads/SM limit binds at
+// six CTAs/SM on both targets; only the SM count differs. RTX 5090: 170 x 6. RTX 3090: 82 x 6.
+#if defined(NINFER_SM86)
+constexpr int kLargeBlockWaveCapacity = 492;
+#else
 constexpr int kLargeBlockWaveCapacity = 1020;
+#endif
 
 template <RopeKernelMode Mode>
 inline constexpr bool kTextMode =

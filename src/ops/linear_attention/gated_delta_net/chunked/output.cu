@@ -6,9 +6,16 @@ namespace {
 
 namespace kernel = output;
 
-constexpr std::int64_t kRtx5090SmCount = 170;
-constexpr std::int64_t kCtasPerSm      = 4;
-constexpr std::int64_t kTargetCtas     = kRtx5090SmCount * kCtasPerSm;
+// One resident wave. The kernel is 128 threads with 24 KiB of shared memory, which admits four
+// CTAs/SM on both targets (registers allow four, shared memory allows four), so only the SM count
+// differs: 170 on the RTX 5090, 82 on the RTX 3090.
+#if defined(NINFER_SM86)
+constexpr std::int64_t kSmCount = 82;
+#else
+constexpr std::int64_t kSmCount = 170;
+#endif
+constexpr std::int64_t kCtasPerSm  = 4;
+constexpr std::int64_t kTargetCtas = kSmCount * kCtasPerSm;
 
 template <bool MULTI_JOB>
 cudaError_t launch_fixed(const chunk_output_config& cfg, dim3 grid, head_map qk_map, int chunks) {
